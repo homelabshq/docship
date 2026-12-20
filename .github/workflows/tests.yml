@@ -1,0 +1,40 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.9", "3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: uv run --group dev pytest -q
+
+  end-to-end:
+    # Run a real deploy (without Certbot) against the runner's nginx.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: sudo apt-get update && sudo apt-get install -y nginx
+      - run: uv sync
+      - run: .venv/bin/docship deploy -n ci.example.com -a 8000 --no-ssl
+      - name: Check the response headers (502 is expected, nothing listens on 8000)
+        run: |
+          sleep 1
+          curl -si -H 'Host: ci.example.com' http://127.0.0.1/ | tee /tmp/response
+          grep -qi '^x-content-type-options: nosniff' /tmp/response
+          grep -qi '^server: nginx\s*$' /tmp/response
+          test "$(curl -s -o /dev/null -w '%{http_code}' -H 'Host: ci.example.com' http://127.0.0.1/.env)" = 404

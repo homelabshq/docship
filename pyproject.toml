@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "docship"
-version = "0.0.1a"
-description = "A tool to deploy fosscu services"
+dynamic = ["version"]
+description = "Put an app (e.g. a Docker container) behind Nginx with HTTPS in one command"
 readme = "README.md"
 authors = [
     { name = "Kanishk Pachauri", email = "itskanishkp.py@gmail.com" },
@@ -21,8 +21,12 @@ classifiers = [
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
+    "Environment :: Console",
+    "Operating System :: POSIX :: Linux",
+    "Topic :: Internet :: WWW/HTTP :: HTTP Servers",
+    "Topic :: System :: Systems Administration",
 ]
-keywords = ["docship", "fosscu", "commandline"]
+keywords = ["docship", "fosscu", "commandline", "nginx", "docker", "certbot", "reverse-proxy"]
 requires-python = ">=3.9"
 dependencies = []
 
@@ -36,7 +40,16 @@ formatter = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/foSS-Community/docship"
+Homepage = "https://github.com/homelabshq/docship"
 
 [project.scripts]
 docship = "docship.__main__:main"
+
+[tool.setuptools.dynamic]
+version = {attr = "docship.__version__"}
+
+[tool.setuptools.package-data]
+docship = ["templates/*.conf"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
